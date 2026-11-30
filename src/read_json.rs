@@ -30,7 +30,7 @@ pub(crate) fn read(source: &str, text: &str, base: usize) -> Result<Vec<Value>, 
 }
 
 /// What went wrong, without struson's own position, which counts lines from 0
-/// in the content. The fault holds the line of the source instead.
+/// in the content. The fault contains the line of the source instead.
 fn describe(error: &ReaderError) -> String {
     match error {
         ReaderError::SyntaxError(syntax) => format!("JSON syntax error {}", syntax.kind),

@@ -7,7 +7,7 @@
 //! top-level value its key, its byte span and its text.
 //!
 //! Every span is a byte range of the source as given, so `&source[span]` is
-//! what the file holds.
+//! what the file contains.
 //!
 //! A block its parser refuses gives a [`Fault`] with the line of the fault, and
 //! the span from [`find`] still marks where the body of the file starts.

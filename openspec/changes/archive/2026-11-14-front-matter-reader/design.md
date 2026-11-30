@@ -4,7 +4,7 @@
 
 hakkiri reads front matter through ctl-core's config input.
 That input reads JSON as YAML.
-hakkiri also holds the rules that turn a value into prose, such as how lines fold and which plain scalars are dates.
+hakkiri also contains the rules that turn a value into prose, such as how lines fold and which plain scalars are dates.
 
 This crate finds the block and picks its parser.
 It gives the byte span of each value in the file.
@@ -65,9 +65,9 @@ Alternative: one `is_string` flag. The caller folds the lines of each form diffe
 The first line of `source` names the block, with blanks allowed after the fence.
 A leading U+FEFF is skipped for every form, and the block's span starts after it.
 A line ends with `\n` or `\r\n`, so a file saved on Windows reads the same.
-A span never splits a `\r\n` and never ends on a `\r`: `content` starts after the opening line's ending, `span` holds the closing line's ending, and a value's span stops before it.
+A span never splits a `\r\n` and never ends on a `\r`: `content` starts after the opening line's ending, `span` contains the closing line's ending, and a value's span stops before it.
 A closing line may end the file with no line ending, in either style.
-The text of a string holds `\n` for each line break, whatever the file uses.
+The text of a string contains `\n` for each line break, whatever the file uses.
 A lone `\r` ends no line for `find`, so a fence line ends with `\n` or `\r\n`.
 Inside the content, each parser reads a lone `\r` by its own format's rules.
 `Fault::line` counts the `\n` before the fault's byte in `source`, so a byte order mark changes no line number.
@@ -84,9 +84,9 @@ Inside the content, each parser reads a lone `\r` by its own format's rules.
 
 A block whose closing line never comes is no block.
 For a bare object, `struson` reads one JSON value from the first byte after any byte order mark.
-The block ends after the line that holds the value's last byte, so the object is its own fence.
+The block ends after the line that contains the value's last byte, so the object is its own fence.
 A bare object that `struson` cannot read to its end is no block, since nothing else marks where it ends.
-Decision 5 therefore holds only for the fenced forms.
+Decision 5 therefore applies only to the fenced forms.
 Only blanks may follow a bare object on its last line, or there is no block.
 In a fenced JSON block, `read` allows only whitespace after the object (`consume_trailing_whitespace`), and any other data is a fault.
 
@@ -95,15 +95,15 @@ This is the set of [adrg/frontmatter][adrg], which Hugo and many static site too
 ### 4. One parser per format
 
 YAML is read from the events of [`granit-parser`][granit].
-Each event's mark holds a byte offset (`Marker::byte_offset`), for the mapping at the top, each key scalar, and each value's first and last mark.
+Each event's mark has a byte offset (`Marker::byte_offset`), for the mapping at the top, each key scalar, and each value's first and last mark.
 TOML is read with `toml`'s de-tables, whose `Spanned` items hold the span of each key and value.
 JSON is read with [`struson`][struson], whose reader positions hold the byte offset of each value.
 
 A format is never read by another format's parser.
-A JSON block that holds `{title: Install guide}` is a fault, even though YAML would read it.
+A JSON block that contains `{title: Install guide}` is a fault, even though YAML would read it.
 
 `struson` 0.8.0 passes the repository's 3-day publish-age cooldown on 2026-11-15.
-The crate starts on 0.7.2, which holds the same positions, and moves to 0.8 then.
+The crate starts on 0.7.2, which has the same positions, and moves to 0.8 then.
 
 Alternative: serde into a map. It loses the spans and the form of each value.
 
