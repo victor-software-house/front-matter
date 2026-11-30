@@ -48,7 +48,7 @@ enum Key {
     /// A scalar key: its text and its bytes.
     Named(String, Range<usize>),
     /// A key that is a list, a mapping or an alias.
-    /// It holds no name, so its entry gives no value.
+    /// It has no name, so its entry gives no value.
     Unnamed,
 }
 
@@ -318,7 +318,7 @@ fn is_number(text: &str) -> bool {
         })
 }
 
-/// Whether the text holds one or more decimal digits and nothing else.
+/// Whether the text contains one or more decimal digits and nothing else.
 fn is_decimal(text: &str) -> bool {
     all_of(text, |character| character.is_ascii_digit())
 }

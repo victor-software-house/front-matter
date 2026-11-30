@@ -46,7 +46,7 @@ pub struct Value {
     pub key_span: Range<usize>,
     /// The bytes of the value as written: a quoted string with its quotes, a
     /// block scalar with its header line.
-    /// A span never holds the line ending after the value.
+    /// A span never contains the line ending after the value.
     pub span: Range<usize>,
     /// How the value is written.
     pub style: Style,
@@ -65,7 +65,7 @@ pub struct Fault {
 }
 
 impl Fault {
-    /// A fault at `offset` of `source`, on the line that holds that byte.
+    /// A fault at `offset` of `source`, on the line that contains that byte.
     /// The line is one more than the number of `\n` bytes before the offset.
     pub(crate) fn at(source: &str, offset: usize, message: impl Into<String>) -> Self {
         let bytes = source.as_bytes();

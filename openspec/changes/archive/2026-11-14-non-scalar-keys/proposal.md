@@ -8,7 +8,7 @@ hakkiri, the first caller, reads the other entries of such a block today and mus
 
 ## What Changes
 
-- A top-level key that is no scalar holds no name, so its entry gives no value.
+- A top-level key that is no scalar has no name, so its entry gives no value.
 - `read` goes on with the entries after it, and gives no fault for it.
 
 ## Capabilities
