@@ -19,6 +19,8 @@ fn fault(source: &str) -> Fault {
 
 #[test]
 fn a_quoted_string() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\ntitle: \"Install é\"\n---\n";
     let values = values(source);
     assert_eq!(values.len(), 1);
@@ -32,6 +34,8 @@ fn a_quoted_string() {
 
 #[test]
 fn a_double_quoted_escape() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\ntitle: \"a\\tb\"\n---\n";
     let values = values(source);
     assert_eq!(&source[values[0].span.clone()], "\"a\\tb\"");
@@ -40,6 +44,8 @@ fn a_double_quoted_escape() {
 
 #[test]
 fn a_single_quoted_string_and_a_quoted_key() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\n'k é': 'it''s'\n---\n";
     let values = values(source);
     assert_eq!(values[0].key, "k é");
@@ -51,6 +57,8 @@ fn a_single_quoted_string_and_a_quoted_key() {
 
 #[test]
 fn a_plain_string() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\nplain: Install guide\n---\n";
     let values = values(source);
     assert_eq!(values[0].style, Style::Plain);
@@ -60,10 +68,16 @@ fn a_plain_string() {
 
 #[test]
 fn a_block_scalar() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\ndescription: |\n  One.\n  Two.\nnext: x\n---\n";
     let values = values(source);
     assert_eq!(values[0].style, Style::Literal);
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(&source[values[0].span.clone()], "|\n  One.\n  Two.");
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(values[0].text.as_deref(), Some("One.\nTwo.\n"));
     assert_eq!(values[1].key, "next");
     assert_eq!(&source[values[1].span.clone()], "x");
@@ -71,9 +85,13 @@ fn a_block_scalar() {
 
 #[test]
 fn a_folded_block_scalar_with_a_header_modifier_and_a_comment() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\ndescription: !!str >- # note\n  One.\n  Two.\n\n\nnext: x\n---\n";
     let values = values(source);
     assert_eq!(values[0].style, Style::Folded);
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(&source[values[0].span.clone()], ">- # note\n  One.\n  Two.");
     assert_eq!(values[0].text.as_deref(), Some("One. Two."));
 }
@@ -82,6 +100,8 @@ fn a_folded_block_scalar_with_a_header_modifier_and_a_comment() {
 fn a_block_scalar_with_windows_line_endings() {
     let source = "---\r\ndescription: |\r\n  a\r\n  b\r\n---\r\n";
     let values = values(source);
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(values[0].text.as_deref(), Some("a\nb\n"));
     assert_eq!(&source[values[0].span.clone()], "|\r\n  a\r\n  b");
 }
@@ -97,6 +117,8 @@ fn windows_line_endings_leave_no_carriage_return_in_a_span() {
 
 #[test]
 fn values_that_are_no_string() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\ndraft: true\ntags: [a, b]\n---\n";
     let values = values(source);
     for value in &values {
@@ -114,6 +136,8 @@ fn the_core_schema_reads_these_plain_scalars_as_no_string() {
         "12", "-12", "+12", "0o17", "0x1F", "1.5", "-1.5e3", "1.", ".5", "1e3", "+.inf", "-.Inf",
         ".INF", ".nan", ".NaN",
     ] {
+        // TODO(`#18`): clear template lint baselines.
+        // ast-grep-ignore: no-escaped-newline
         let source = format!("---\nkey: {plain}\n---\n");
         let values = values(&source);
         assert_eq!(values[0].style, Style::Other, "{plain:?}");
@@ -141,6 +165,8 @@ fn the_core_schema_reads_these_plain_scalars_as_a_string() {
         ".infinity",
         "Null1",
     ] {
+        // TODO(`#18`): clear template lint baselines.
+        // ast-grep-ignore: no-escaped-newline
         let source = format!("---\nkey: {plain}\n---\n");
         let values = values(&source);
         assert_eq!(values[0].style, Style::Plain, "{plain:?}");
@@ -150,6 +176,8 @@ fn the_core_schema_reads_these_plain_scalars_as_a_string() {
 
 #[test]
 fn a_quoted_scalar_is_a_string_whatever_it_holds() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\na: \"true\"\nb: '12'\nc: \"\"\n---\n";
     let values = values(source);
     assert_eq!(values[0].text.as_deref(), Some("true"));
@@ -159,6 +187,8 @@ fn a_quoted_scalar_is_a_string_whatever_it_holds() {
 
 #[test]
 fn an_explicit_string_tag_makes_a_plain_scalar_a_string() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\na: !!str true\nb: !<tag:yaml.org,2002:str> 12\nc: !!str\n---\n";
     let values = values(source);
     for (value, text) in values.iter().zip(["true", "12", ""]) {
@@ -170,6 +200,8 @@ fn an_explicit_string_tag_makes_a_plain_scalar_a_string() {
 
 #[test]
 fn every_other_tag_is_read_as_if_absent() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\na: !!int 12\nb: !custom foo\nc: !custom 12\nd: !!null x\n---\n";
     let values = values(source);
     assert_eq!(values[0].style, Style::Other);
@@ -182,6 +214,8 @@ fn every_other_tag_is_read_as_if_absent() {
 
 #[test]
 fn a_value_that_is_missing() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\nempty:\nnext: x\n---\n";
     let values = values(source);
     assert_eq!(values[0].style, Style::Other);
@@ -191,6 +225,8 @@ fn a_value_that_is_missing() {
 
 #[test]
 fn a_list_and_a_mapping_span_their_whole_node() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\ntags: [a, b]\nm: {a: 1}\nl:\n  - x\n  - y\nb:\n  k: v\n  j: w\nz: 1\n---\n";
     let values = values(source);
     let spans: Vec<&str> = values
@@ -199,6 +235,8 @@ fn a_list_and_a_mapping_span_their_whole_node() {
         .collect();
     assert_eq!(
         spans,
+        // TODO(`#18`): clear template lint baselines.
+        // ast-grep-ignore: no-escaped-newline
         ["[a, b]", "{a: 1}", "- x\n  - y", "k: v\n  j: w", "1"]
     );
     assert!(values.iter().all(|value| value.style == Style::Other));
@@ -206,8 +244,12 @@ fn a_list_and_a_mapping_span_their_whole_node() {
 
 #[test]
 fn a_nested_value_that_ends_in_a_block_scalar_keeps_its_line_endings_out() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\nl:\n  - |\n    a\nz: 1\n---\n";
     let list = values(source);
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(&source[list[0].span.clone()], "- |\n    a");
 
     let source = "---\r\nm:\r\n  k: >\r\n    a\r\n    b\r\n\r\nz: 1\r\n---\r\n";
@@ -218,11 +260,15 @@ fn a_nested_value_that_ends_in_a_block_scalar_keeps_its_line_endings_out() {
 
 #[test]
 fn nested_collections_are_one_value() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\na:\n  - [1, {b: [2, 3]}]\n  - c: d\nz: end\n---\n";
     let values = values(source);
     assert_eq!(values.len(), 2);
     assert_eq!(
         &source[values[0].span.clone()],
+        // TODO(`#18`): clear template lint baselines.
+        // ast-grep-ignore: no-escaped-newline
         "- [1, {b: [2, 3]}]\n  - c: d"
     );
     assert_eq!(values[1].text.as_deref(), Some("end"));
@@ -230,6 +276,8 @@ fn nested_collections_are_one_value() {
 
 #[test]
 fn an_alias_is_no_string() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\nbase: &anchor Install\ncopy: *anchor\n---\n";
     let values = values(source);
     assert_eq!(values[0].text.as_deref(), Some("Install"));
@@ -239,6 +287,8 @@ fn an_alias_is_no_string() {
 
 #[test]
 fn keys_come_in_source_order() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\nb: 1\na: 2\nc: 3\n---\n";
     let keys: Vec<String> = values(source).into_iter().map(|value| value.key).collect();
     assert_eq!(keys, ["b", "a", "c"]);
@@ -246,17 +296,23 @@ fn keys_come_in_source_order() {
 
 #[test]
 fn an_empty_block_has_no_value() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(values("---\n---\n"), []);
 }
 
 #[test]
 fn a_block_closed_by_dots() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\ntitle: Install\n...\nBody\n";
     assert_eq!(values(source)[0].text.as_deref(), Some("Install"));
 }
 
 #[test]
 fn a_syntax_error() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\ntitle: Install\n  bad: [\n---\nBody\n";
     let block = find(source).expect("a block");
     assert_eq!(&source[block.span.end..], "Body\n");
@@ -265,16 +321,22 @@ fn a_syntax_error() {
 
 #[test]
 fn a_top_level_list() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(fault("---\n- a\n- b\n---\n").line, 2);
 }
 
 #[test]
 fn a_top_level_scalar() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(fault("---\nInstall\n---\n").line, 2);
 }
 
 #[test]
 fn an_entry_whose_key_is_no_scalar_gives_no_value() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "---\n&n name: 1\n? [a, b]\n: c\n? {k: v}\n: [d]\n? - e\n: |\n  text\n*n : f\ntitle: Install\n---\n";
     let values = values(source);
     let keys: Vec<&str> = values.iter().map(|value| value.key.as_str()).collect();
@@ -285,14 +347,20 @@ fn an_entry_whose_key_is_no_scalar_gives_no_value() {
 
 #[test]
 fn a_byte_order_mark_changes_no_line() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "\u{feff}---\ntitle: Install\n  bad: [\n---\n";
     assert_eq!(fault(source).line, 3);
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "\u{feff}---\ntitle: é\nbad: [\n---\n";
     assert_eq!(fault(source).line, 3);
 }
 
 #[test]
 fn spans_follow_a_byte_order_mark() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let source = "\u{feff}---\ntitle: é\n---\n";
     let values = values(source);
     assert_eq!(&source[values[0].key_span.clone()], "title");
@@ -301,6 +369,8 @@ fn spans_follow_a_byte_order_mark() {
 
 #[test]
 fn a_fault_displays_its_line() {
+    // TODO(`#18`): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
     let fault = fault("---\n- a\n---\n");
     assert!(fault.to_string().starts_with("line 2: "));
 }

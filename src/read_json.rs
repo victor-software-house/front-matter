@@ -35,18 +35,24 @@ fn describe(error: &ReaderError) -> String {
     match error {
         ReaderError::SyntaxError(syntax) => format!("JSON syntax error {}", syntax.kind),
         ReaderError::UnexpectedValueType {
-            expected, actual, ..
+            expected,
+            actual,
+            location: _,
         } => format!("expected JSON value type {expected} but got {actual}"),
-        ReaderError::UnexpectedStructure { kind, .. } => {
+        ReaderError::UnexpectedStructure { kind, location: _ } => {
             format!("unexpected JSON structure {kind}")
         }
         ReaderError::MaxNestingDepthExceeded {
-            max_nesting_depth, ..
+            max_nesting_depth,
+            location: _,
         } => format!("maximum nesting depth {max_nesting_depth} exceeded"),
-        ReaderError::UnsupportedNumberValue { number, .. } => {
+        ReaderError::UnsupportedNumberValue {
+            number,
+            location: _,
+        } => {
             format!("unsupported number value '{number}'")
         }
-        ReaderError::IoError { error, .. } => format!("IO error '{error}'"),
+        ReaderError::IoError { error, location: _ } => format!("IO error '{error}'"),
         _ => error.to_string(),
     }
 }
