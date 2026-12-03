@@ -19,6 +19,7 @@ fn fault(source: &str) -> Fault {
 
 #[test]
 fn each_string_form_has_its_style() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "+++\nbasic = \"a\\tb é\"\nliteral = 'a\\tb'\nmultiline_basic = \"\"\"\nOne.\n\"\"\"\nmultiline_literal = '''\nOne.\\n\n'''\n+++\n";
     let values = values(source);
@@ -39,12 +40,14 @@ fn each_string_form_has_its_style() {
             (Style::LiteralString, "'a\\tb'", "a\\tb"),
             (
                 Style::MultilineBasicString,
+                // TODO(`#18`): clear template lint baselines.
                 // ast-grep-ignore: no-escaped-newline
                 "\"\"\"\nOne.\n\"\"\"",
                 "One.\n"
             ),
             (
                 Style::MultilineLiteralString,
+                // TODO(`#18`): clear template lint baselines.
                 // ast-grep-ignore: no-escaped-newline
                 "'''\nOne.\\n\n'''",
                 "One.\\n\n"
@@ -55,6 +58,7 @@ fn each_string_form_has_its_style() {
 
 #[test]
 fn a_multiline_string() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "+++\nsummary = \"\"\"\nOne.\n\"\"\"\n+++\n";
     let values = values(source);
@@ -66,12 +70,14 @@ fn a_multiline_string() {
 fn multiline_strings_with_windows_line_endings() {
     let source = "+++\r\na = \"\"\"\r\nOne.\r\nTwo.\"\"\"\r\nb = '''\r\nThree.\r\nFour.'''\r\nc = \"\"\"x\\r\\ny\"\"\"\r\n+++\r\n";
     let values = values(source);
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(values[0].text.as_deref(), Some("One.\nTwo."));
     assert_eq!(
         &source[values[0].span.clone()],
         "\"\"\"\r\nOne.\r\nTwo.\"\"\""
     );
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(values[1].text.as_deref(), Some("Three.\nFour."));
     // An escaped carriage return and line feed stay as the file escapes them.
@@ -86,6 +92,7 @@ fn a_string_with_a_line_ending_backslash() {
 
 #[test]
 fn values_that_are_no_string() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "+++\nn = 1\nb = true\nd = 1979-05-27\nl = [1, 2]\nt = { a = 1 }\n+++\n";
     let values = values(source);
@@ -101,6 +108,7 @@ fn values_that_are_no_string() {
 
 #[test]
 fn keys_come_in_source_order_with_their_spans() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "+++\nb = 'x'\n\"é\" = 'y'\na = 'z'\n+++\n";
     let values = values(source);
@@ -113,6 +121,7 @@ fn keys_come_in_source_order_with_their_spans() {
 
 #[test]
 fn spans_follow_a_byte_order_mark() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "\u{feff}+++\ntitle = \"é\"\n+++\n";
     let values = values(source);
@@ -122,6 +131,7 @@ fn spans_follow_a_byte_order_mark() {
 
 #[test]
 fn a_block_named_toml() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---toml\ntitle = 'Install'\n---\n";
     assert_eq!(values(source)[0].text.as_deref(), Some("Install"));
@@ -129,12 +139,14 @@ fn a_block_named_toml() {
 
 #[test]
 fn an_empty_block_has_no_value() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(values("+++\n+++\n"), []);
 }
 
 #[test]
 fn a_syntax_error() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "+++\ntitle = 'Install'\nbad = \n+++\nBody\n";
     let block = find(source).expect("a block");
@@ -144,6 +156,7 @@ fn a_syntax_error() {
 
 #[test]
 fn a_byte_order_mark_changes_no_line() {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(fault("\u{feff}+++\ntitle = 'é'\nbad = \n+++\n").line, 3);
 }

@@ -47,21 +47,21 @@ struct Line<'source> {
 /// Only `\n` and `\r\n` end a line, so a lone `\r` stays in its text.
 fn line_at(source: &str, start: usize) -> Line<'_> {
     let rest = &source[start..];
-    match rest.find('\n') {
-        Some(index) => {
+    rest.find('\n').map_or(
+        Line {
+            text: rest,
+            start,
+            next: source.len(),
+        },
+        |index| {
             let text = &rest[..index];
             Line {
                 text: text.strip_suffix('\r').unwrap_or(text),
                 start,
                 next: start + index + 1,
             }
-        }
-        None => Line {
-            text: rest,
-            start,
-            next: source.len(),
         },
-    }
+    )
 }
 
 /// The format that an opening line names, and the lines that close it.

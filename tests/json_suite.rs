@@ -29,6 +29,7 @@ fn cases(prefix: &str) -> Vec<(String, String)> {
 
 /// Reads a case inside a `;;;` block.
 fn read_case(case: &str) -> Result<usize, Fault> {
+    // TODO(`#18`): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = format!(";;;\n{case}\n;;;\n");
     let block = find(&source).ok_or_else(|| Fault {
