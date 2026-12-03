@@ -19,6 +19,7 @@ fn fault(source: &str) -> Fault {
 
 #[test]
 fn each_string_form_has_its_style() {
+    // ast-grep-ignore: no-escaped-newline
     let source = "+++\nbasic = \"a\\tb é\"\nliteral = 'a\\tb'\nmultiline_basic = \"\"\"\nOne.\n\"\"\"\nmultiline_literal = '''\nOne.\\n\n'''\n+++\n";
     let values = values(source);
     let found: Vec<(Style, &str, &str)> = values
@@ -38,11 +39,13 @@ fn each_string_form_has_its_style() {
             (Style::LiteralString, "'a\\tb'", "a\\tb"),
             (
                 Style::MultilineBasicString,
+                // ast-grep-ignore: no-escaped-newline
                 "\"\"\"\nOne.\n\"\"\"",
                 "One.\n"
             ),
             (
                 Style::MultilineLiteralString,
+                // ast-grep-ignore: no-escaped-newline
                 "'''\nOne.\\n\n'''",
                 "One.\\n\n"
             ),
@@ -52,6 +55,7 @@ fn each_string_form_has_its_style() {
 
 #[test]
 fn a_multiline_string() {
+    // ast-grep-ignore: no-escaped-newline
     let source = "+++\nsummary = \"\"\"\nOne.\n\"\"\"\n+++\n";
     let values = values(source);
     assert_eq!(values[0].style, Style::MultilineBasicString);
@@ -62,11 +66,13 @@ fn a_multiline_string() {
 fn multiline_strings_with_windows_line_endings() {
     let source = "+++\r\na = \"\"\"\r\nOne.\r\nTwo.\"\"\"\r\nb = '''\r\nThree.\r\nFour.'''\r\nc = \"\"\"x\\r\\ny\"\"\"\r\n+++\r\n";
     let values = values(source);
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(values[0].text.as_deref(), Some("One.\nTwo."));
     assert_eq!(
         &source[values[0].span.clone()],
         "\"\"\"\r\nOne.\r\nTwo.\"\"\""
     );
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(values[1].text.as_deref(), Some("Three.\nFour."));
     // An escaped carriage return and line feed stay as the file escapes them.
     assert_eq!(values[2].text.as_deref(), Some("x\r\ny"));
@@ -80,6 +86,7 @@ fn a_string_with_a_line_ending_backslash() {
 
 #[test]
 fn values_that_are_no_string() {
+    // ast-grep-ignore: no-escaped-newline
     let source = "+++\nn = 1\nb = true\nd = 1979-05-27\nl = [1, 2]\nt = { a = 1 }\n+++\n";
     let values = values(source);
     assert!(
@@ -94,6 +101,7 @@ fn values_that_are_no_string() {
 
 #[test]
 fn keys_come_in_source_order_with_their_spans() {
+    // ast-grep-ignore: no-escaped-newline
     let source = "+++\nb = 'x'\n\"é\" = 'y'\na = 'z'\n+++\n";
     let values = values(source);
     let keys: Vec<(&str, &str)> = values
@@ -105,6 +113,7 @@ fn keys_come_in_source_order_with_their_spans() {
 
 #[test]
 fn spans_follow_a_byte_order_mark() {
+    // ast-grep-ignore: no-escaped-newline
     let source = "\u{feff}+++\ntitle = \"é\"\n+++\n";
     let values = values(source);
     assert_eq!(&source[values[0].key_span.clone()], "title");
@@ -113,17 +122,20 @@ fn spans_follow_a_byte_order_mark() {
 
 #[test]
 fn a_block_named_toml() {
+    // ast-grep-ignore: no-escaped-newline
     let source = "---toml\ntitle = 'Install'\n---\n";
     assert_eq!(values(source)[0].text.as_deref(), Some("Install"));
 }
 
 #[test]
 fn an_empty_block_has_no_value() {
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(values("+++\n+++\n"), []);
 }
 
 #[test]
 fn a_syntax_error() {
+    // ast-grep-ignore: no-escaped-newline
     let source = "+++\ntitle = 'Install'\nbad = \n+++\nBody\n";
     let block = find(source).expect("a block");
     assert_eq!(&source[block.span.end..], "Body\n");
@@ -132,5 +144,6 @@ fn a_syntax_error() {
 
 #[test]
 fn a_byte_order_mark_changes_no_line() {
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(fault("\u{feff}+++\ntitle = 'é'\nbad = \n+++\n").line, 3);
 }
