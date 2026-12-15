@@ -16,7 +16,7 @@ rustdoc-args = ["--cap-lints", "warn"]
 
 [dependencies]
 granit-parser = "2.1.0"
-struson = "0.7.2"
+struson = "0.8.0"
 toml = { version = "1.2.1", default-features = false, features = ["parse"] }
 
 [lints.rust]
