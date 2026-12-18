@@ -2,6 +2,7 @@
 //! style and text.
 
 use front_matter::{Fault, Style, Value, find, read};
+use rstest::rstest;
 
 /// The values of a source that must read.
 #[track_caller]
@@ -19,7 +20,7 @@ fn fault(source: &str) -> Fault {
 
 #[test]
 fn a_quoted_string() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\ntitle: \"Install é\"\n---\n";
     let values = values(source);
@@ -34,7 +35,7 @@ fn a_quoted_string() {
 
 #[test]
 fn a_double_quoted_escape() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\ntitle: \"a\\tb\"\n---\n";
     let values = values(source);
@@ -44,7 +45,7 @@ fn a_double_quoted_escape() {
 
 #[test]
 fn a_single_quoted_string_and_a_quoted_key() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\n'k é': 'it''s'\n---\n";
     let values = values(source);
@@ -57,7 +58,7 @@ fn a_single_quoted_string_and_a_quoted_key() {
 
 #[test]
 fn a_plain_string() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\nplain: Install guide\n---\n";
     let values = values(source);
@@ -68,15 +69,15 @@ fn a_plain_string() {
 
 #[test]
 fn a_block_scalar() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\ndescription: |\n  One.\n  Two.\nnext: x\n---\n";
     let values = values(source);
     assert_eq!(values[0].style, Style::Literal);
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(&source[values[0].span.clone()], "|\n  One.\n  Two.");
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(values[0].text.as_deref(), Some("One.\nTwo.\n"));
     assert_eq!(values[1].key, "next");
@@ -85,12 +86,12 @@ fn a_block_scalar() {
 
 #[test]
 fn a_folded_block_scalar_with_a_header_modifier_and_a_comment() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\ndescription: !!str >- # note\n  One.\n  Two.\n\n\nnext: x\n---\n";
     let values = values(source);
     assert_eq!(values[0].style, Style::Folded);
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(&source[values[0].span.clone()], ">- # note\n  One.\n  Two.");
     assert_eq!(values[0].text.as_deref(), Some("One. Two."));
@@ -100,7 +101,7 @@ fn a_folded_block_scalar_with_a_header_modifier_and_a_comment() {
 fn a_block_scalar_with_windows_line_endings() {
     let source = "---\r\ndescription: |\r\n  a\r\n  b\r\n---\r\n";
     let values = values(source);
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(values[0].text.as_deref(), Some("a\nb\n"));
     assert_eq!(&source[values[0].span.clone()], "|\r\n  a\r\n  b");
@@ -117,7 +118,7 @@ fn windows_line_endings_leave_no_carriage_return_in_a_span() {
 
 #[test]
 fn values_that_are_no_string() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\ndraft: true\ntags: [a, b]\n---\n";
     let values = values(source);
@@ -129,25 +130,26 @@ fn values_that_are_no_string() {
     assert_eq!(&source[values[1].span.clone()], "[a, b]");
 }
 
-#[test]
-fn the_core_schema_reads_these_plain_scalars_as_no_string() {
-    for plain in [
+#[rstest]
+fn the_core_schema_reads_these_plain_scalars_as_no_string(
+    #[values(
         "", "~", "null", "Null", "NULL", "true", "True", "TRUE", "false", "False", "FALSE", "0",
         "12", "-12", "+12", "0o17", "0x1F", "1.5", "-1.5e3", "1.", ".5", "1e3", "+.inf", "-.Inf",
-        ".INF", ".nan", ".NaN",
-    ] {
-        // TODO(`#18`): clear template lint baselines.
-        // ast-grep-ignore: no-escaped-newline
-        let source = format!("---\nkey: {plain}\n---\n");
-        let values = values(&source);
-        assert_eq!(values[0].style, Style::Other, "{plain:?}");
-        assert_eq!(values[0].text, None, "{plain:?}");
-    }
+        ".INF", ".nan", ".NaN"
+    )]
+    plain: &str,
+) {
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
+    let source = format!("---\nkey: {plain}\n---\n");
+    let values = values(&source);
+    assert_eq!(values[0].style, Style::Other, "{plain:?}");
+    assert_eq!(values[0].text, None, "{plain:?}");
 }
 
-#[test]
-fn the_core_schema_reads_these_plain_scalars_as_a_string() {
-    for plain in [
+#[rstest]
+fn the_core_schema_reads_these_plain_scalars_as_a_string(
+    #[values(
         "yes",
         "No",
         "on",
@@ -163,20 +165,21 @@ fn the_core_schema_reads_these_plain_scalars_as_a_string() {
         "2026-11-14",
         "nan",
         ".infinity",
-        "Null1",
-    ] {
-        // TODO(`#18`): clear template lint baselines.
-        // ast-grep-ignore: no-escaped-newline
-        let source = format!("---\nkey: {plain}\n---\n");
-        let values = values(&source);
-        assert_eq!(values[0].style, Style::Plain, "{plain:?}");
-        assert_eq!(values[0].text.as_deref(), Some(plain), "{plain:?}");
-    }
+        "Null1"
+    )]
+    plain: &str,
+) {
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
+    // ast-grep-ignore: no-escaped-newline
+    let source = format!("---\nkey: {plain}\n---\n");
+    let values = values(&source);
+    assert_eq!(values[0].style, Style::Plain, "{plain:?}");
+    assert_eq!(values[0].text.as_deref(), Some(plain), "{plain:?}");
 }
 
 #[test]
 fn a_quoted_scalar_is_a_string_whatever_it_holds() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\na: \"true\"\nb: '12'\nc: \"\"\n---\n";
     let values = values(source);
@@ -187,7 +190,7 @@ fn a_quoted_scalar_is_a_string_whatever_it_holds() {
 
 #[test]
 fn an_explicit_string_tag_makes_a_plain_scalar_a_string() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\na: !!str true\nb: !<tag:yaml.org,2002:str> 12\nc: !!str\n---\n";
     let values = values(source);
@@ -200,7 +203,7 @@ fn an_explicit_string_tag_makes_a_plain_scalar_a_string() {
 
 #[test]
 fn every_other_tag_is_read_as_if_absent() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\na: !!int 12\nb: !custom foo\nc: !custom 12\nd: !!null x\n---\n";
     let values = values(source);
@@ -214,7 +217,7 @@ fn every_other_tag_is_read_as_if_absent() {
 
 #[test]
 fn a_value_that_is_missing() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\nempty:\nnext: x\n---\n";
     let values = values(source);
@@ -225,7 +228,7 @@ fn a_value_that_is_missing() {
 
 #[test]
 fn a_list_and_a_mapping_span_their_whole_node() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\ntags: [a, b]\nm: {a: 1}\nl:\n  - x\n  - y\nb:\n  k: v\n  j: w\nz: 1\n---\n";
     let values = values(source);
@@ -235,7 +238,7 @@ fn a_list_and_a_mapping_span_their_whole_node() {
         .collect();
     assert_eq!(
         spans,
-        // TODO(`#18`): clear template lint baselines.
+        // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
         // ast-grep-ignore: no-escaped-newline
         ["[a, b]", "{a: 1}", "- x\n  - y", "k: v\n  j: w", "1"]
     );
@@ -244,11 +247,11 @@ fn a_list_and_a_mapping_span_their_whole_node() {
 
 #[test]
 fn a_nested_value_that_ends_in_a_block_scalar_keeps_its_line_endings_out() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\nl:\n  - |\n    a\nz: 1\n---\n";
     let list = values(source);
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(&source[list[0].span.clone()], "- |\n    a");
 
@@ -260,14 +263,14 @@ fn a_nested_value_that_ends_in_a_block_scalar_keeps_its_line_endings_out() {
 
 #[test]
 fn nested_collections_are_one_value() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\na:\n  - [1, {b: [2, 3]}]\n  - c: d\nz: end\n---\n";
     let values = values(source);
     assert_eq!(values.len(), 2);
     assert_eq!(
         &source[values[0].span.clone()],
-        // TODO(`#18`): clear template lint baselines.
+        // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
         // ast-grep-ignore: no-escaped-newline
         "- [1, {b: [2, 3]}]\n  - c: d"
     );
@@ -276,7 +279,7 @@ fn nested_collections_are_one_value() {
 
 #[test]
 fn an_alias_is_no_string() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\nbase: &anchor Install\ncopy: *anchor\n---\n";
     let values = values(source);
@@ -287,7 +290,7 @@ fn an_alias_is_no_string() {
 
 #[test]
 fn keys_come_in_source_order() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\nb: 1\na: 2\nc: 3\n---\n";
     let keys: Vec<String> = values(source).into_iter().map(|value| value.key).collect();
@@ -296,14 +299,14 @@ fn keys_come_in_source_order() {
 
 #[test]
 fn an_empty_block_has_no_value() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(values("---\n---\n"), []);
 }
 
 #[test]
 fn a_block_closed_by_dots() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\ntitle: Install\n...\nBody\n";
     assert_eq!(values(source)[0].text.as_deref(), Some("Install"));
@@ -311,7 +314,7 @@ fn a_block_closed_by_dots() {
 
 #[test]
 fn a_syntax_error() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\ntitle: Install\n  bad: [\n---\nBody\n";
     let block = find(source).expect("a block");
@@ -321,21 +324,21 @@ fn a_syntax_error() {
 
 #[test]
 fn a_top_level_list() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(fault("---\n- a\n- b\n---\n").line, 2);
 }
 
 #[test]
 fn a_top_level_scalar() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     assert_eq!(fault("---\nInstall\n---\n").line, 2);
 }
 
 #[test]
 fn an_entry_whose_key_is_no_scalar_gives_no_value() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "---\n&n name: 1\n? [a, b]\n: c\n? {k: v}\n: [d]\n? - e\n: |\n  text\n*n : f\ntitle: Install\n---\n";
     let values = values(source);
@@ -347,11 +350,11 @@ fn an_entry_whose_key_is_no_scalar_gives_no_value() {
 
 #[test]
 fn a_byte_order_mark_changes_no_line() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "\u{feff}---\ntitle: Install\n  bad: [\n---\n";
     assert_eq!(fault(source).line, 3);
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "\u{feff}---\ntitle: é\nbad: [\n---\n";
     assert_eq!(fault(source).line, 3);
@@ -359,7 +362,7 @@ fn a_byte_order_mark_changes_no_line() {
 
 #[test]
 fn spans_follow_a_byte_order_mark() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = "\u{feff}---\ntitle: é\n---\n";
     let values = values(source);
@@ -369,7 +372,7 @@ fn spans_follow_a_byte_order_mark() {
 
 #[test]
 fn a_fault_displays_its_line() {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let fault = fault("---\n- a\n---\n");
     assert!(fault.to_string().starts_with("line 2: "));

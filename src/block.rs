@@ -92,11 +92,7 @@ fn opener(text: &str) -> Option<(Format, &'static [&'static str])> {
 /// ```
 #[must_use]
 pub fn find(source: &str) -> Option<Block> {
-    let start = if source.starts_with(BYTE_ORDER_MARK) {
-        BYTE_ORDER_MARK.len_utf8()
-    } else {
-        0
-    };
+    let start = if source.starts_with(BYTE_ORDER_MARK) { BYTE_ORDER_MARK.len_utf8() } else { 0 };
     let first = line_at(source, start);
     if first.text.starts_with('{') {
         return bare_object(source, start);

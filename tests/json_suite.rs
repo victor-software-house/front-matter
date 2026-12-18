@@ -1,35 +1,15 @@
 //! The `JSONTestSuite` object cases, each read inside a `;;;` block.
 //! A `y_` case reads, and an `n_` case gives a fault on a line of the block.
 
-use std::fs;
-use std::path::Path;
+#[path = "json_suite/fixture.rs"]
+mod fixture;
 
+use fixture::cases;
 use front_matter::{Fault, find, read};
-
-/// The cases whose name starts with `prefix`, as file name and text, in name
-/// order.
-fn cases(prefix: &str) -> Vec<(String, String)> {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/json-suite");
-    let mut cases: Vec<(String, String)> = fs::read_dir(folder)
-        .unwrap_or_else(|error| panic!("the suite folder does not open: {error}"))
-        .map(|entry| entry.unwrap_or_else(|error| panic!("an entry does not read: {error}")))
-        .filter_map(|entry| {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            name.starts_with(prefix).then(|| {
-                let text = fs::read_to_string(entry.path())
-                    .unwrap_or_else(|error| panic!("{name} is not UTF-8 text: {error}"));
-                (name, text)
-            })
-        })
-        .collect();
-    cases.sort();
-    assert!(!cases.is_empty(), "no case starts with {prefix}");
-    cases
-}
 
 /// Reads a case inside a `;;;` block.
 fn read_case(case: &str) -> Result<usize, Fault> {
-    // TODO(`#18`): clear template lint baselines.
+    // TODO([#18](https://github.com/victor-software-house/front-matter/issues/18)): clear template lint baselines.
     // ast-grep-ignore: no-escaped-newline
     let source = format!(";;;\n{case}\n;;;\n");
     let block = find(&source).ok_or_else(|| Fault {
