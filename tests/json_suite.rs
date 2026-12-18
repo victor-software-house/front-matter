@@ -1,6 +1,7 @@
 //! The `JSONTestSuite` object cases, each read inside a `;;;` block.
 //! A `y_` case reads, and an `n_` case gives a fault on a line of the block.
 
+#[path = "json_suite/fixture.rs"]
 mod fixture;
 
 use fixture::cases;
